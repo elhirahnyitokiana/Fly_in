@@ -1,15 +1,15 @@
 .PHONY: install run debug clean lint lint-strict
 
-SRC = main
+SRC = parser
 
 install:
 	uv sync
 
 run:
-	uv run python3 -m src.$(SRC) maps/test.txt
+	uv run python3 -m src.$(SRC) maps/config.txt
 
 debug:
-	uv run python -m pdb -m src.$(SRC) maps/test.txt
+	uv run python -m pdb -m src.$(SRC) maps/config.txt
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +
