@@ -6,7 +6,7 @@ install:
 	uv sync
 
 run:
-	uv run python3 -m src.$(SRC) maps/config.txt
+	uv run --no-cache python3 -m src.$(SRC) maps/config.txt
 
 debug:
 	uv run python -m pdb -m src.$(SRC) maps/config.txt
@@ -25,6 +25,6 @@ lint:
 		--exclude '\.venv'
 
 lint-strict:
-	uv run flake8 . --exclude=.venv
-	uv run mypy . --strict \
+	uv run --no-cache flake8 . --exclude=.venv
+	uv run --no-cache mypy . --strict \
 			--exclude '\.venv'

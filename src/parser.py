@@ -14,6 +14,7 @@ METADATA_HUB = r'^(?:(?:color|max_drones|zone)=[^\]\s]+\s*)+$'
 METADATA_CONNECTION = r'^max_link_capacity=\d+$'
 
 
+"""Enumerate all type of zone"""
 class Zone(str, Enum):
     NORMAL = "normal"
     BLOCKED = "blocked"
@@ -21,6 +22,9 @@ class Zone(str, Enum):
     PRIORITY = "priority"
 
 
+"""
+Define the hub class with name, coordonate, type of zone, metadata and list of neighbors
+"""
 class Hub:
     def __init__(
         self,
@@ -47,6 +51,7 @@ class Hub:
         print(f"Zone : {getattr(self, '_zone', 'N/A')}")
 
 
+"""Define StartHub class like hub class with the same parameters"""
 class StartHub(Hub):
     def __init__(
         self,
@@ -59,6 +64,7 @@ class StartHub(Hub):
         super().__init__(name, coordonate, zone, max_drone, color)
 
 
+"""Define EndHub class like hub class with the same parameters"""
 class EndHub(Hub):
     def __init__(
         self,
@@ -71,6 +77,7 @@ class EndHub(Hub):
         super().__init__(name, coordonate, zone, max_drone, color)
 
 
+"""Assigne zone to instance of connection and add each other in neighbor"""
 class Connection:
     def __init__(
         self,
@@ -86,6 +93,7 @@ class Connection:
         self._zone_b._neighbor.append(self._zone_a)
 
 
+"""Define drone class with id, the current hub and the destinated hub"""
 class Drone:
     def __init__(
         self,
@@ -99,15 +107,20 @@ class Drone:
         self._is_arrived = False
 
 
+"""Create an specific error"""
 class ConfigError(Exception):
     def __init__(self, message: str = "Unknown error") -> None:
         super().__init__(message)
 
 
+"""Formate the error with number of line and the cause of error"""
 def show_error(n_line: int, cause: str) -> None:
     raise ConfigError(f"line {n_line}: {cause}")
 
 
+"""
+Class of parsing: parse line by line 
+"""
 class ParseConfig():
     def __init__(self) -> None:
         self._nb_drone: int = 0

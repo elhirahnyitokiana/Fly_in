@@ -1,4 +1,6 @@
+#this is a comment
 nb_drones: 5
+#nb_drones: 6
 
 start_hub: hub 0 0 [color=yellow]
 end_hub: goal 10 10 [color=yellow]
