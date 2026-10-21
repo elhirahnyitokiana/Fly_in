@@ -21,6 +21,16 @@ class Zone(str, Enum):
     RESTRICTED = "restricted"
     PRIORITY = "priority"
 
+    def cost_estimate(type_zone: Zone) -> int:
+        if type_zone == Zone.NORMAL:
+            return 1
+        elif type_zone == Zone.PRIORITY:
+            return 0
+        elif type_zone == Zone.RESTRICTED:
+            return 2
+        elif type_zone == Zone.BLOCKED:
+            return None
+
 
 """
 Define the hub class with name, coordonate, type of zone, metadata and list of neighbors
@@ -48,7 +58,7 @@ class Hub:
         print(f"Neighbors: {self._neighbor}")
         print(f"Couleur : {getattr(self, '_color', 'N/A')}")
         print(f"Max Drones : {getattr(self, '_max_drone', 'N/A')}")
-        print(f"Zone : {getattr(self, '_zone', 'N/A')}")
+        print(f"Zone : {type(self._zone)}")
 
 
 """Define StartHub class like hub class with the same parameters"""
@@ -81,7 +91,7 @@ class EndHub(Hub):
 class Connection:
     def __init__(
         self,
-        list_connection: list[Hub],
+        list_connection: tuple[Hub, Hub],
         max_capacity: Optional[int] = 1
     ):
         self._zone_a = list_connection[0]
@@ -126,6 +136,7 @@ class ParseConfig():
         self._nb_drone: int = 0
         self._start_hub: StartHub | None = None
         self._end_hub: EndHub | None = None
+        self._connection: dict[tuple[str, str], Connection] = {}
         self._hubs: dict[str, Hub] = {}
 
     def parse_nb_drone(self, n_line: int, line: str) -> None:
@@ -158,7 +169,7 @@ class ParseConfig():
                 zone = metadata.get("zone", "normal")
                 color = metadata.get("color", "None")
                 try:
-                    Zone(zone)
+                    zone_obj = Zone(zone)
                 except ValueError:
                     show_error(n_line, "unknown type of zone")
                 try:
@@ -172,16 +183,19 @@ class ParseConfig():
                     if self._start_hub:
                         show_error(n_line, "duplicates start_hub")
                     self._start_hub = StartHub(
-                        name, coordonate, zone, max_drone, color)
+                        name, coordonate, zone_obj, max_drone, color)
+                    # self._start_hub.show()
                     self._hubs[self._start_hub._name] = self._start_hub
                 elif type_hub == "end_hub":
                     if self._end_hub:
                         show_error(n_line, "duplicates end_hub")
                     self._end_hub = EndHub(
-                        name, coordonate, zone, max_drone, color)
+                        name, coordonate, zone_obj, max_drone, color)
+                    # self._end_hub.show()
                     self._hubs[self._end_hub._name] = self._end_hub
                 else:
-                    hub = Hub(name, coordonate, zone, max_drone, color)
+                    hub = Hub(name, coordonate, zone_obj, max_drone, color)
+                    # hub.show()
                     self._hubs[hub._name] = hub
             else:
                 show_error(n_line, "duplicates hub")
@@ -196,7 +210,7 @@ class ParseConfig():
             name_zone_b = match.group(2)
             try:
                 zone_a_name, zone_b_name = set(
-                    sorted([name_zone_a, name_zone_b]))
+                    sorted([name_zone_a, name_zone_b], key=str.casefold))
             except ValueError:
                 show_error(n_line, "the same connection must \
                 not appear more than once")
@@ -206,18 +220,20 @@ class ParseConfig():
                 show_error(n_line, "unknown zone name")
             zone_a = self._hubs[zone_a_name]
             zone_b = self._hubs[zone_b_name]
+            tuple_zone = (zone_a_name, zone_b_name)
             max_capacity: int = 1
             if match.group(3) and re.match(
                 METADATA_CONNECTION, match.group(3)
             ):
                 metadata = parse_config.parse_metadata(match.group(3))
                 max_link = metadata.get("max_link_capacity")
-                if max_link is None:
-                    return
                 max_capacity = int(max_link)
                 if max_capacity <= 0:
                     show_error(n_line, "max link capacity must be positive")
-            connect = Connection([zone_a, zone_b], max_capacity)
+            connect = Connection((zone_a, zone_b), max_capacity)
+            if tuple_zone in self._connection.keys():
+                show_error(n_line, "duplicate connection")
+            self._connection[tuple_zone] = connect
             connect.add_to_neighbor()
         else:
             show_error(n_line, "invalid format connection line")
@@ -249,28 +265,50 @@ class ParseConfig():
 if __name__ == "__main__":
     file_name = sys.argv[1]
     parse_config = ParseConfig()
-    try:
-        with open(file_name, "r") as f:
-            content: list[str] = f.readlines()
-            if not content:
-                raise Exception("empty file")
-            if all(element.startswith("#") for element in content):
-                raise Exception("empty file")
-            if len(content) < 2:
-                raise Exception("incomplete information")
-            n_content = [
-                element.strip()
-                for element in content if not element.startswith("#")]
-            if not n_content[0].startswith("nb_drones"):
-                show_error(
-                    1, "the first line must define the number of drones")
-            for n_line, line in enumerate(content, 1):
-                line = line.strip()
-                parse_config.parse_fetch(n_line, line)
+    # # try:
+    #     with open(file_name, "r") as f:
+    #         content: list[str] = f.readlines()
+    #         if not content:
+    #             raise Exception("empty file")
+    #         if all(element.startswith("#") for element in content):
+    #             raise Exception("empty file")
+    #         if len(content) < 2:
+    #             raise Exception("incomplete information")
+    #         n_content = [
+    #             element.strip()
+    #             for element in content if not element.startswith("#")]
+    #         if not n_content[0].startswith("nb_drones"):
+    #             show_error(
+    #                 1, "the first line must define the number of drones")
+    #         for n_line, line in enumerate(content, 1):
+    #             line = line.strip()
+    #             parse_config.parse_fetch(n_line, line)
+    #     if not parse_config._start_hub:
+    #         raise Exception("Missing start_hub")
+    #     if not parse_config._end_hub:
+    #         raise Exception("Missing end_hub")
+    # # except Exception as e:
+    # #     print(f"Error: {e}")
+    # #     sys.exit(1)
+
+    with open(file_name, "r") as f:
+        content: list[str] = f.readlines()
+        if not content:
+            raise Exception("empty file")
+        if all(element.startswith("#") for element in content):
+            raise Exception("empty file")
+        if len(content) < 2:
+            raise Exception("incomplete information")
+        n_content = [
+            element.strip()
+            for element in content if not element.startswith("#")]
+        if not n_content[0].startswith("nb_drones"):
+            show_error(
+                1, "the first line must define the number of drones")
+        for n_line, line in enumerate(content, 1):
+            line = line.strip()
+            parse_config.parse_fetch(n_line, line)
         if not parse_config._start_hub:
             raise Exception("Missing start_hub")
         if not parse_config._end_hub:
             raise Exception("Missing end_hub")
-    except Exception as e:
-        print(f"Error: {e}")
-        sys.exit(1)
