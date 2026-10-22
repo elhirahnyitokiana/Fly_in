@@ -1,6 +1,18 @@
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: eralaima <eralaima@student.42antananari    +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2026/10/22 09:45:48 by eralaima          #+#    #+#              #
+#    Updated: 2026/10/22 09:45:49 by eralaima         ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
 .PHONY: install run debug clean lint lint-strict
 
-SRC = parser
+SRC = main
 
 install:
 	uv sync
