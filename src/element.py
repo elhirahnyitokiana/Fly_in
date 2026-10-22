@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 13:45:02 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 11:38:44 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/22 15:33:52 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -55,6 +55,8 @@ class Hub:
         self._color = color
         self._max_drone = max_drone
         self._occupancy: int = 0
+        self._free: bool = True
+        self.init_occupancy()
         self._zone = zone
         self._cost_zone: Optional[int] = None
         self._neighbor: list[Hub] = []
@@ -75,6 +77,12 @@ class Hub:
 
     def init_occupancy(self) -> None:
         self._occupancy = 0
+
+    def get_in(self) -> None:
+        self._occupancy += 1
+
+    def get_out(self) -> None:
+        self._occupancy -= 1    
 
     def show(self) -> None:
         print("--- Informations du Hub ---")
@@ -118,6 +126,11 @@ class EndHub(Hub):
         super().__init__(name, coordonate, zone, max_drone, color)
 
 
+def sort_connection(zone_a: str, zone_b: str) -> tuple[str, str]:
+    a, b = sorted([zone_a, zone_b])
+    return (a, b)
+
+
 """Assigne zone to instance of connection and add each other in neighbor"""
 
 
@@ -125,7 +138,7 @@ class Connection:
     def __init__(
         self,
         list_connection: tuple[Hub, Hub],
-        max_capacity: Optional[int] = 1
+        max_capacity: int = 1
     ):
         self._zone_a = list_connection[0]
         self._zone_b = list_connection[1]
@@ -135,6 +148,17 @@ class Connection:
     def add_to_neighbor(self) -> None:
         self._zone_a._neighbor.append(self._zone_b)
         self._zone_b._neighbor.append(self._zone_a)
+
+    def init_link_occupancy(self) -> None:
+        self._link_occupancy = 0
+
+    def add_occupancy(self) -> None:
+        self._link_occupancy += 1
+
+    def is_free(self) -> bool:
+        if self._link_occupancy < self._max_capacity:
+            return True
+        return False
 
 
 """Define drone class with id, the current hub and the destinated hub"""
@@ -151,3 +175,9 @@ class Drone:
         self._on = on
         self._through = through
         self._is_arrived = False
+        self._step: int = 0
+
+    def move_to(self, hub: Hub) -> None:
+        self._on = hub
+        self._step += 1
+            

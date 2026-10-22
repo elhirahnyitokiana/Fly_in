@@ -7,13 +7,13 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 09:25:24 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 11:34:04 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/22 15:25:03 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 from typing import Any
 import re
-from .element import Hub, StartHub, EndHub, Zone, Connection
+from .element import Hub, StartHub, EndHub, Zone, Connection, sort_connection
 from .exception import ConfigError, show_error
 
 
@@ -105,8 +105,7 @@ class ParseConfig():
             name_zone_a = match.group(1)
             name_zone_b = match.group(2)
             try:
-                zone_a_name, zone_b_name = set(
-                    sorted([name_zone_a, name_zone_b], key=str.casefold))
+                zone_a_name, zone_b_name = set((name_zone_a, name_zone_b))
             except ValueError:
                 show_error(n_line, "the same connection must \
                 not appear more than once")
@@ -116,7 +115,7 @@ class ParseConfig():
                 show_error(n_line, "unknown zone name")
             zone_a = self._hubs[zone_a_name]
             zone_b = self._hubs[zone_b_name]
-            tuple_zone = (zone_a_name, zone_b_name)
+            tuple_zone = sort_connection(zone_a_name, zone_b_name)
             max_capacity: int = 1
             if match.group(3) and re.match(
                 METADATA_CONNECTION, match.group(3)
