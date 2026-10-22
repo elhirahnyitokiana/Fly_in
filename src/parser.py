@@ -25,7 +25,7 @@ class Zone(str, Enum):
         if type_zone == Zone.NORMAL:
             return 1
         elif type_zone == Zone.PRIORITY:
-            return 0
+            return 1
         elif type_zone == Zone.RESTRICTED:
             return 2
         elif type_zone == Zone.BLOCKED:
@@ -265,50 +265,28 @@ class ParseConfig():
 if __name__ == "__main__":
     file_name = sys.argv[1]
     parse_config = ParseConfig()
-    # # try:
-    #     with open(file_name, "r") as f:
-    #         content: list[str] = f.readlines()
-    #         if not content:
-    #             raise Exception("empty file")
-    #         if all(element.startswith("#") for element in content):
-    #             raise Exception("empty file")
-    #         if len(content) < 2:
-    #             raise Exception("incomplete information")
-    #         n_content = [
-    #             element.strip()
-    #             for element in content if not element.startswith("#")]
-    #         if not n_content[0].startswith("nb_drones"):
-    #             show_error(
-    #                 1, "the first line must define the number of drones")
-    #         for n_line, line in enumerate(content, 1):
-    #             line = line.strip()
-    #             parse_config.parse_fetch(n_line, line)
-    #     if not parse_config._start_hub:
-    #         raise Exception("Missing start_hub")
-    #     if not parse_config._end_hub:
-    #         raise Exception("Missing end_hub")
-    # # except Exception as e:
-    # #     print(f"Error: {e}")
-    # #     sys.exit(1)
-
-    with open(file_name, "r") as f:
-        content: list[str] = f.readlines()
-        if not content:
-            raise Exception("empty file")
-        if all(element.startswith("#") for element in content):
-            raise Exception("empty file")
-        if len(content) < 2:
-            raise Exception("incomplete information")
-        n_content = [
-            element.strip()
-            for element in content if not element.startswith("#")]
-        if not n_content[0].startswith("nb_drones"):
-            show_error(
-                1, "the first line must define the number of drones")
-        for n_line, line in enumerate(content, 1):
-            line = line.strip()
-            parse_config.parse_fetch(n_line, line)
+    try:
+        with open(file_name, "r") as f:
+            content: list[str] = f.readlines()
+            if not content:
+                raise Exception("empty file")
+            if all(element.startswith("#") for element in content):
+                raise Exception("empty file")
+            if len(content) < 2:
+                raise Exception("incomplete information")
+            n_content = [
+                element.strip()
+                for element in content if not element.startswith("#")]
+            if not n_content[0].startswith("nb_drones"):
+                show_error(
+                    1, "the first line must define the number of drones")
+            for n_line, line in enumerate(content, 1):
+                line = line.strip()
+                parse_config.parse_fetch(n_line, line)
         if not parse_config._start_hub:
             raise Exception("Missing start_hub")
         if not parse_config._end_hub:
             raise Exception("Missing end_hub")
+    except Exception as e:
+        print(f"Error: {e}")
+        sys.exit(1)
