@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 09:25:24 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 15:25:03 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/26 10:27:02 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -159,28 +159,32 @@ class ParseConfig():
 
 def parse_file(file_name: str) -> ParseConfig:
     parse_config = ParseConfig()
-    with open(file_name, "r") as f:
-        content: list[str] = f.readlines()
-        if not content:
-            raise ConfigError("empty file")
-        if all(element.startswith("#") for element in content):
-            raise ConfigError("empty file")
-        if len(content) < 2:
-            raise ConfigError("incomplete information")
-        n_content = [
-            element.strip()
-            for element in content if not element.startswith("#")]
-        if not n_content[0].startswith("nb_drones"):
-            show_error(
-                1, "the first line must define the number of drones")
-        for n_line, line in enumerate(content, 1):
-            line = line.strip()
-            parse_config.parse_fetch(n_line, line)
-    if not parse_config._start_hub:
-        raise ConfigError("Missing start_hub")
-    if not parse_config._end_hub:
-        raise ConfigError("Missing end_hub")
-    for hub in parse_config._hubs.values():
-        hub.set_cost_zone()
-        hub.set_neighbor_accessible()
-    return parse_config
+    try:
+        with open(file_name, "r") as f:
+            content: list[str] = f.readlines()
+            if not content:
+                raise ConfigError("empty file")
+            if all(element.startswith("#") for element in content):
+                raise ConfigError("empty file")
+            if len(content) < 2:
+                raise ConfigError("incomplete information")
+            n_content = [
+                element.strip()
+                for element in content if element.strip() and
+                not element.startswith("#")]
+            if not n_content[0].startswith("nb_drones"):
+                show_error(
+                    1, "the first line must define the number of drones")
+            for n_line, line in enumerate(content, 1):
+                line = line.strip()
+                parse_config.parse_fetch(n_line, line)
+        if not parse_config._start_hub:
+            raise ConfigError("Missing start_hub")
+        if not parse_config._end_hub:
+            raise ConfigError("Missing end_hub")
+        for hub in parse_config._hubs.values():
+            hub.set_cost_zone()
+            hub.set_neighbor_accessible()
+        return parse_config
+    except Exception as e:
+        raise ConfigError(f"{e}")

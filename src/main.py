@@ -7,14 +7,13 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 15:34:27 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/26 10:21:57 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 from .parser import parse_file
 from .path_finder import PathFinder
 from .exception import ConfigError
-from .element import Drone, Connection
 from .simulation import Simulation
 import sys
 
@@ -29,13 +28,13 @@ if __name__ == "__main__":
         if path is None:
             print("Can't find a path")
         else:
-            print([p._name for p in path])
-        simulation = Simulation(path, nb_drones, config._connection)
-        print(simulation.move_by_turn())
-        print(simulation.move_by_turn())
-        print(simulation.move_by_turn())
-        # for d in simulation._drones:
-        #     print(d._id, d._on._name)
+            simulation = Simulation(path, nb_drones, config._connection)
+            while any(not d._is_arrived for d in simulation._drones):
+                moves = simulation.move_by_turn()
+                if not moves:
+                    raise ConfigError("One drone is bloqued")
+                print(" ".join(moves))
+            print(simulation._count_turn)
     except ConfigError as e:
         print(f"Error: {e}")
         sys.exit(1)

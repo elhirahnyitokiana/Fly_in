@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 13:45:02 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 15:33:52 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/26 10:30:16 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -78,11 +78,16 @@ class Hub:
     def init_occupancy(self) -> None:
         self._occupancy = 0
 
-    def get_in(self) -> None:
+    def liberate(self) -> bool:
+        if self._max_drone is not None:
+            return self._occupancy < self._max_drone
+        return True
+
+    def enter(self) -> None:
         self._occupancy += 1
 
-    def get_out(self) -> None:
-        self._occupancy -= 1    
+    def leave(self) -> None:
+        self._occupancy -= 1
 
     def show(self) -> None:
         print("--- Informations du Hub ---")
@@ -110,6 +115,9 @@ class StartHub(Hub):
     ) -> None:
         super().__init__(name, coordonate, zone, max_drone, color)
 
+    def liberate(self) -> bool:
+        return True
+
 
 """Define EndHub class like hub class with the same parameters"""
 
@@ -125,13 +133,16 @@ class EndHub(Hub):
     ) -> None:
         super().__init__(name, coordonate, zone, max_drone, color)
 
+    def liberate(self) -> bool:
+        return True
+
 
 def sort_connection(zone_a: str, zone_b: str) -> tuple[str, str]:
     a, b = sorted([zone_a, zone_b])
     return (a, b)
 
 
-"""Assigne zone to instance of connection and add each other in neighbor"""
+"""Assign zone to instance of connection and add each other in neighbor"""
 
 
 class Connection:
@@ -168,16 +179,15 @@ class Drone:
     def __init__(
         self,
         _id: int,
-        on: Hub,
-        through: Optional[Connection] = None
+        path: list[Hub]
     ):
         self._id = _id
-        self._on = on
-        self._through = through
+        self._on = path[0]
+        self._through: Optional[Connection] = None
         self._is_arrived = False
         self._step: int = 0
+        self._path = path
 
     def move_to(self, hub: Hub) -> None:
         self._on = hub
         self._step += 1
-            
