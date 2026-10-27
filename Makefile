@@ -6,7 +6,7 @@
 #    By: eralaima <eralaima@student.42antananari    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/22 09:45:48 by eralaima          #+#    #+#              #
-#    Updated: 2026/10/27 10:00:10 by eralaima         ###   ########.fr        #
+#    Updated: 2026/10/27 13:24:05 by eralaima         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -18,7 +18,7 @@ install:
 	uv sync
 
 run:
-	uv run --no-cache python3 -m src.$(SRC) maps/challenger/01_the_impossible_dream.txt
+	uv run --no-cache python3 -m src.$(SRC) maps/medium/01_dead_end_trap.txt
 
 debug:
 	uv run python -m pdb -m src.$(SRC) maps/config.txt

@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/27 09:42:28 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/27 13:18:55 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,7 +17,7 @@ from .element import Hub, Drone, Zone, Connection, sort_connection
 class Simulation:
     def __init__(
         self,
-        path: list[Hub],
+        path: list[list[Hub]],
         connection: dict[tuple[str, str], Connection]
     ) -> None:
         self._drones: list[Drone] = []
@@ -26,7 +26,7 @@ class Simulation:
         self._simul_connection = connection
         self.create_drone(path)
 
-    def create_drone(self, paths: list[Hub]) -> None:
+    def create_drone(self, paths: list[list[Hub]]) -> None:
         for i, path in enumerate(paths, 1):
             drone = Drone(i, path)
             self._drones.append(drone)
