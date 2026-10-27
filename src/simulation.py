@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/26 10:24:07 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/27 09:42:28 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,19 +18,25 @@ class Simulation:
     def __init__(
         self,
         path: list[Hub],
-        nb_drones: int,
         connection: dict[tuple[str, str], Connection]
     ) -> None:
         self._drones: list[Drone] = []
         self._path = path
         self._count_turn: int = 0
         self._simul_connection = connection
-        self.create_drone(nb_drones, path)
+        self.create_drone(path)
 
-    def create_drone(self, nb_drones: int, path: list[Hub]) -> None:
-        for i in range(1, nb_drones + 1):
+    def create_drone(self, paths: list[Hub]) -> None:
+        for i, path in enumerate(paths, 1):
             drone = Drone(i, path)
             self._drones.append(drone)
+            path[0].enter()
+
+    def sort_step(self, drone: Drone) -> tuple[int, ...]:
+        reste = len(drone._path) - drone._step
+        if drone._step > 0:
+            return (0, reste, drone._id)
+        return (1, -reste, drone._id)
 
     def move_by_turn(self) -> list[str]:
         move: list[str] = []
@@ -50,7 +56,7 @@ class Simulation:
         actifs = [
             actif for actif in self._drones if not
             actif._is_arrived and actif._id not in has_moved]
-        actifs = sorted(actifs, key=lambda d: (len(d._path) - d._step, d._id))
+        actifs = sorted(actifs, key=self.sort_step)
         for drone in actifs:
             c_hub = drone._on
             n_hub = drone._path[drone._step + 1]

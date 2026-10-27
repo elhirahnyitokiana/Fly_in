@@ -7,8 +7,10 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 10:45:45 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 13:54:28 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/27 08:10:27 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-__all__ = ["element", "exception", "parser", "path_finder", "simulation"]
+__all__ = [
+    "element", "exception", "parser",
+    "path_finder", "simulation", "planner"]

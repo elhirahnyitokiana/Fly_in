@@ -7,12 +7,13 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:28 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 11:04:59 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/27 08:15:47 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 from .element import Hub, Zone
 from typing import Optional
+from collections.abc import Callable
 import heapq
 
 
@@ -20,7 +21,12 @@ class PathFinder:
     def __init__(self, hubs: dict[str, Hub]) -> None:
         self._hubs = hubs
 
-    def shortest_path(self, start: Hub, end: Hub) -> Optional[list[Hub]]:
+    def shortest_path(
+        self,
+        start: Hub,
+        end: Hub,
+        penalty: Optional[Callable[[Hub, Hub], int]] = None
+    ) -> Optional[list[Hub]]:
         best: dict[str, tuple[int, int]] = {}
         prev: dict[str, str] = {}
         queue: list[tuple[tuple[int, int], str]] = []
@@ -35,8 +41,11 @@ class PathFinder:
             for neighbor_accessible in self._hubs[name]._neighbor_accessible:
                 if neighbor_accessible._cost_zone is None:
                     continue
+                turn = neighbor_accessible._cost_zone
+                if penalty is not None:
+                    turn += penalty(self._hubs[name], neighbor_accessible)
                 new = (
-                    charge[0] + neighbor_accessible._cost_zone,
+                    charge[0] + turn,
                     charge[1] + (
                         0 if neighbor_accessible._zone == Zone.PRIORITY else 1)
                         )
