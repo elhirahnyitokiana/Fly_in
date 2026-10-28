@@ -6,7 +6,7 @@
 #    By: eralaima <eralaima@student.42antananari    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/22 09:45:48 by eralaima          #+#    #+#              #
-#    Updated: 2026/10/28 08:26:43 by eralaima         ###   ########.fr        #
+#    Updated: 2026/10/28 08:56:58 by eralaima         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -19,7 +19,7 @@ install:
 	uv sync
 
 run:
-	uv run --no-cache python3 -m $(MAIN) $(MAP)
+	uv run python3 -m  $(MAIN) $(MAP) --visual
 
 debug:
 	uv run python -m pdb -m $(MAIN) maps/config.txt

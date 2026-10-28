@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/28 08:26:18 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 08:29:34 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -46,7 +46,7 @@ class Metrics:
         return snapshot_hub, snapshot_link
 
     def show(self) -> None:
-        print(f"TOOR: \t{" ".join(self._moves)}")
+        print(f"TOUR: \t{" ".join(self._moves)}")
         for name, (occup, capacity) in self._metric_hubs.items():
             if occup > 0:
                 print(f"ZONE {name}: [{occup}/{capacity}]")

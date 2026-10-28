@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/28 08:19:10 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 08:40:04 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,6 +15,7 @@ from parser import parse_file
 from exception import ConfigError
 from planner import Planner
 from simulation import Simulation, Metrics
+from vizualization import Visual
 import sys
 from argparse import ArgumentParser
 
@@ -51,6 +52,8 @@ if __name__ == "__main__":
                 historique.append(metric)
                 if args.metrics:
                     metric.show()
+                elif args.visual:
+                    Visual(config._hubs, simulation._simul_connection, historique).run()
                 else:
                     print(" ".join(moves))
             print(simulation._count_turn)
