@@ -7,11 +7,53 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/27 13:18:55 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 08:26:18 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from .element import Hub, Drone, Zone, Connection, sort_connection
+from element import Hub, Drone, Zone, Connection, sort_connection, StartHub, EndHub
+from typing import Any
+
+
+class Metrics:
+    def __init__(
+        self,
+        moves: list[str],
+        hubs: dict[str, tuple[int, int]],
+        link: dict[tuple[str, str], tuple[int, int]]
+    ) -> None:
+        self._moves = moves
+        self._metric_hubs = hubs
+        self._metric_link = link
+
+    @staticmethod
+    def create_metric(
+        hubs: dict[str, Hub],
+        connection: dict[tuple[str, str], Connection],
+        nb_drones: int
+    ) -> tuple[dict[str, tuple[int, int]], dict[tuple[str, str], tuple[int, int]]]:
+        snapshot_hub: dict[str, tuple[int, int]] = {}
+        for name, hub in hubs.items():
+            occup = hub._occupancy
+            if isinstance(hub, StartHub) or isinstance(hub, EndHub):
+                capacity = nb_drones
+            else:
+                capacity = hub._max_drone
+            snapshot_hub[name] = (occup, capacity)
+        snapshot_link: dict[tuple[str, str], tuple[int, int]] = {}
+        for name, link in connection.items():
+            snapshot_link[name] = (link._link_occupancy, link._max_capacity)
+        return snapshot_hub, snapshot_link
+
+    def show(self) -> None:
+        print(f"TOOR: \t{" ".join(self._moves)}")
+        for name, (occup, capacity) in self._metric_hubs.items():
+            if occup > 0:
+                print(f"ZONE {name}: [{occup}/{capacity}]")
+        for (a, b), (occup, capacity) in self._metric_link.items():
+            if occup > 0:
+                print(f"CONNECTION {a}-{b}: [{occup}/{capacity}]")
+        print()
 
 
 class Simulation:

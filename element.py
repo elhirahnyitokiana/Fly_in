@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 13:45:02 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/27 09:01:38 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 07:16:14 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -88,17 +88,6 @@ class Hub:
 
     def leave(self) -> None:
         self._occupancy -= 1
-
-    def show(self) -> None:
-        print("--- Informations du Hub ---")
-        print(f"Nom : {self._name}")
-        print(f"Coordonnées : {self._coordonate}")
-        print(f"Neighbors: {[n._name for n in self._neighbor]}")
-        print(f"Couleur : {getattr(self, '_color', 'N/A')}")
-        print(f"Max Drones : {getattr(self, '_max_drone', 'N/A')}")
-        print(f"Zone : {self._zone} cost: {self._cost_zone}")
-        print(f"Neighbors accessible:"
-              f"{[n._name for n in self._neighbor_accessible]}")
 
 
 """Define StartHub class like hub class with the same parameters"""

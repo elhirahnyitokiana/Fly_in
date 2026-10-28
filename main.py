@@ -7,17 +7,26 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/27 13:23:11 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 08:19:10 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from .parser import parse_file
-from .exception import ConfigError
-from .planner import Planner
-from .simulation import Simulation
+from parser import parse_file
+from exception import ConfigError
+from planner import Planner
+from simulation import Simulation, Metrics
 import sys
+from argparse import ArgumentParser
+
+def parse_arg(arg_to_read: list[str]) -> argparse.Namespace:
+    arg_parse = ArgumentParser(description="Fly-in simulation loading...")
+    arg_parse.add_argument('--metrics', action='store_true')
+    arg_parse.add_argument('--visual', action='store_true')
+    return arg_parse.parse_args(arg_to_read)
+
 
 if __name__ == "__main__":
+    args = parse_arg(sys.argv[2:])
     file_name = sys.argv[1]
     try:
         config = parse_file(file_name)
@@ -27,6 +36,7 @@ if __name__ == "__main__":
                 config._hubs, config._connection,
                 config._start_hub, config._end_hub)
         path_by_plan = planner.plan(nb_drones)
+        historique: list[Metrics] = []
         if path_by_plan is None:
             print("Can't find a path")
         else:
@@ -35,7 +45,14 @@ if __name__ == "__main__":
                 moves = simulation.move_by_turn()
                 if not moves:
                     raise ConfigError("One drone is bloqued")
-                print(" ".join(moves))
+                snapshot_hub, snapshot_link = Metrics.create_metric(
+                    config._hubs, simulation._simul_connection, nb_drones)
+                metric = Metrics(moves, snapshot_hub, snapshot_link)
+                historique.append(metric)
+                if args.metrics:
+                    metric.show()
+                else:
+                    print(" ".join(moves))
             print(simulation._count_turn)
     except ConfigError as e:
         print(f"Error: {e}")

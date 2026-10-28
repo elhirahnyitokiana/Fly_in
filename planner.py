@@ -7,12 +7,12 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 10:51:57 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/27 13:21:37 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 06:25:41 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from .path_finder import PathFinder
-from .element import Connection, Hub, sort_connection
+from path_finder import PathFinder
+from element import Connection, Hub, sort_connection
 from typing import Optional
 
 

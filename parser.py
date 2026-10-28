@@ -7,14 +7,14 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 09:25:24 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/26 10:27:02 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 07:53:42 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 from typing import Any
 import re
-from .element import Hub, StartHub, EndHub, Zone, Connection, sort_connection
-from .exception import ConfigError, show_error
+from element import Hub, StartHub, EndHub, Zone, Connection, sort_connection
+from exception import ConfigError, show_error
 
 
 LINE_HUB = re.compile(

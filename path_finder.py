@@ -7,11 +7,11 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:28 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/27 08:15:47 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/28 06:25:41 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from .element import Hub, Zone
+from element import Hub, Zone
 from typing import Optional
 from collections.abc import Callable
 import heapq
