@@ -8,6 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
-.lock
+uv.lock
 
 tests/*.py

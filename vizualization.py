@@ -48,6 +48,23 @@ class Visual:
         py = marging + (coordonate[1] - min_y) * echelle_y
         return (int(px), int(py))
 
+    @staticmethod
+    def on_hub(
+        historique: list[Metrics],
+        turn: int,
+        start: str,
+        nb_drones: int
+    ) -> dict[str, str]:
+        position = {}
+        for i in range(1, nb_drones + 1):
+            position[f"D{i}"] = start
+        for t in range(0, turn + 1):
+            moves = historique[t]
+            for move in moves:
+                drone, hub = move.split('-')
+                position[drone] = hub
+        return position
+
     def run(self) -> None:
         pygame.init()
         frame = pygame.display.set_mode((1500, 800))
@@ -66,6 +83,8 @@ class Visual:
         page = "home"
         rect = img.get_rect()
         position: dict[str, tuple[int, int]] = {}
+        moves: dict[str, str] = {}
+        hub_reserved: list[str] = []
         for name, hub in self._hubs.items():
             position[name] = Visual.to_pixel(hub, min_x, min_y, echelle_x, echelle_y, 100)
         while not exit:
@@ -83,6 +102,8 @@ class Visual:
                 frame.blit(img, rect)
             elif page == "simulation":
                 frame.blit(img_2, rect)
+                now = pygame.time.get_ticks()
+                nb_turn = len(self._historique)
                 for connection in self._connection:
                     start = position[connection[0]]
                     end = position[connection[1]]
@@ -92,11 +113,16 @@ class Visual:
                     rectangle = pygame.Rect(0, 0, 138, 137)
                     rectangle.center = (px, py)
                     frame.blit(img_hub, rectangle)
-                now = pygame.time.get_ticks()
-                nb_turn = len(self._historique)
                 if (now - last_change) >= 1000 and turn < nb_turn - 1:
                     turn += 1
                     last_change = now
+                    moves = Visual.on_hub(self._historique, turn, start, 2)
+                    hub_reserved: list[str] = list(set(moves.values()))
+                for name in hub_reserved:
+                    (px, py) = position[name]
+                    recta = pygame.Rect(0, 0, 63, 63)
+                    recta.center = (px, py)
+                    frame.blit(img_drone, recta)
             pygame.display.update()
         # except Exception as e:
         #     print(f"Error: {e}")
