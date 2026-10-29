@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/29 03:10:20 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/30 00:40:10 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -52,10 +52,10 @@ if __name__ == "__main__":
                 historique.append(metric)
                 if args.metrics:
                     metric.show()
-                elif args.visual:
-                    Visual(config._hubs, simulation._simul_connection, historique).run()
-                else:
+                elif not args.visual:
                     print(" ".join(moves))
+            if args.visual:
+                Visual(config._hubs, simulation._simul_connection, historique).run()
             print(simulation._count_turn)
     except ConfigError as e:
         print(f"Error: {e}")

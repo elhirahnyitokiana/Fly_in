@@ -7,12 +7,12 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 10:51:57 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/28 06:25:41 by eralaima           ###   ########.fr      #
+#   Updated: 2026/10/30 00:41:51 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 from path_finder import PathFinder
-from element import Connection, Hub, sort_connection
+from element import Connection, Hub, Zone, sort_connection
 from typing import Optional
 
 
@@ -60,7 +60,28 @@ class Planner:
                 result += hub._cost_zone
         return result
 
+    def lane(self, base: list[Hub]) -> list[list[Hub]]:
+        lanes = [base]
+        cost = self.path_cost(base)
+        banned: set[str] = set()
+        while True:
+            banned |= {
+                hub._name for lane in lanes for hub in lane
+                if hub._zone == Zone.RESTRICTED
+            }
+            other = self._finder.shortest_path(
+                self._plan_start, self._plan_end, None, banned)
+            if other is None or other == base or self.path_cost(other) != cost:
+                return lanes
+            lanes.append(other)
+
     def plan(self, nb_drones: int) -> Optional[list[list[Hub]]]:
+        base = self._finder.shortest_path(self._plan_start, self._plan_end)
+        if base is None:
+            return None
+        lanes = self.lane(base)
+        if len(lanes) > 1:
+            return [lanes[i % len(lanes)] for i in range(nb_drones)]
         paths: list[list[Hub]] = []
         for _ in range(nb_drones):
             path = self._finder.shortest_path(
