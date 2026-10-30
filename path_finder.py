@@ -25,7 +25,8 @@ class PathFinder:
         self,
         start: Hub,
         end: Hub,
-        penalty: Optional[Callable[[Hub, Hub], int]] = None
+        penalty: Optional[Callable[[Hub, Hub], int]] = None,
+        banned: Optional[set[str]] = None
     ) -> Optional[list[Hub]]:
         best: dict[str, tuple[int, int]] = {}
         prev: dict[str, str] = {}
@@ -40,6 +41,8 @@ class PathFinder:
                 break
             for neighbor_accessible in self._hubs[name]._neighbor_accessible:
                 if neighbor_accessible._cost_zone is None:
+                    continue
+                if banned is not None and neighbor_accessible._name in banned:
                     continue
                 turn = neighbor_accessible._cost_zone
                 if penalty is not None:

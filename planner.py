@@ -12,7 +12,7 @@
 # ########################################################################### #
 
 from path_finder import PathFinder
-from element import Connection, Hub, sort_connection
+from element import Connection, Hub, Zone, sort_connection
 from typing import Optional
 
 
@@ -60,7 +60,28 @@ class Planner:
                 result += hub._cost_zone
         return result
 
+    def _lanes(self, base: list[Hub]) -> list[list[Hub]]:
+        lanes = [base]
+        cost = self.path_cost(base)
+        banned: set[str] = set()
+        while True:
+            banned |= {
+                h._name for lane in lanes for h in lane
+                if h._zone == Zone.RESTRICTED
+            }
+            other = self._finder.shortest_path(
+                self._plan_start, self._plan_end, banned=banned)
+            if other is None or other == base or self.path_cost(other) != cost:
+                return lanes
+            lanes.append(other)
+
     def plan(self, nb_drones: int) -> Optional[list[list[Hub]]]:
+        base = self._finder.shortest_path(self._plan_start, self._plan_end)
+        if base is None:
+            return None
+        lanes = self._lanes(base)
+        if len(lanes) > 1:
+            return [lanes[i % len(lanes)] for i in range(nb_drones)]
         paths: list[list[Hub]] = []
         for _ in range(nb_drones):
             path = self._finder.shortest_path(

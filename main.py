@@ -17,9 +17,9 @@ from planner import Planner
 from simulation import Simulation, Metrics
 from vizualization import Visual
 import sys
-from argparse import ArgumentParser
+from argparse import ArgumentParser, Namespace
 
-def parse_arg(arg_to_read: list[str]) -> argparse.Namespace:
+def parse_arg(arg_to_read: list[str]) -> Namespace:
     arg_parse = ArgumentParser(description="Fly-in simulation loading...")
     arg_parse.add_argument('--metrics', action='store_true')
     arg_parse.add_argument('--visual', action='store_true')
@@ -52,10 +52,10 @@ if __name__ == "__main__":
                 historique.append(metric)
                 if args.metrics:
                     metric.show()
-                elif args.visual:
-                    Visual(config._hubs, simulation._simul_connection, historique).run()
-                else:
+                elif not args.visual:
                     print(" ".join(moves))
+            if args.visual:
+                Visual(config._hubs, simulation._simul_connection, historique).run()
             print(simulation._count_turn)
     except ConfigError as e:
         print(f"Error: {e}")
