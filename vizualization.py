@@ -110,6 +110,7 @@ class Visual:
         states = Visual.drone(self._historique, position, position[next(
             n for n, h in self._hubs.items() if isinstance(h, StartHub))])
         image_hub = {}
+        label_hub = {}
         for color in COLORS:
             pic = pygame.image.load(COLORS[color])
             # pygame.transform.scale(pic, (max(20, int(138 * scale)), max(20, int(137 * scale))))
@@ -143,6 +144,7 @@ class Visual:
                     end = position[connection[1]]
                     pygame.draw.line(frame, "white", start, end, 4)
                 for name, hub in self._hubs.items():
+                    label_hub[name] = pygame.font.render(name, True, "white")
                     pic_hub = image_hub.get(hub._color, img_hub)
                     (px, py) = position[name]
                     rectangle = pygame.Rect(0, 0, max(20, int(138 * scale)), max(20, int(137 * scale)))
