@@ -25,7 +25,7 @@ class PathFinder:
         self,
         start: Hub,
         end: Hub,
-        penalty: Optional[Callable[str, Hub]] = None,
+        penalty: Optional[Callable[[Hub, Hub], int]] = None,
         banned: Optional[set[str]] = None
     ) -> Optional[list[Hub]]:
         best: dict[str, tuple[int, int]] = {}

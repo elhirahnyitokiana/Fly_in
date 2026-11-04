@@ -17,9 +17,9 @@ from planner import Planner
 from simulation import Simulation, Metrics
 from vizualization import Visual
 import sys
-from argparse import ArgumentParser
+from argparse import ArgumentParser, Namespace
 
-def parse_arg(arg_to_read: list[str]) -> argparse.Namespace:
+def parse_arg(arg_to_read: list[str]) -> Namespace:
     arg_parse = ArgumentParser(description="Fly-in simulation loading...")
     arg_parse.add_argument('--metrics', action='store_true')
     arg_parse.add_argument('--visual', action='store_true')
@@ -27,8 +27,6 @@ def parse_arg(arg_to_read: list[str]) -> argparse.Namespace:
 
 
 if __name__ == "__main__":
-    import faulthandler
-    faulthandler.dump_traceback_later(10, exit=True)
     args = parse_arg(sys.argv[2:])
     file_name = sys.argv[1]
     try:

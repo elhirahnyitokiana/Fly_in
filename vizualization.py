@@ -88,14 +88,17 @@ class Visual:
         frame = pygame.display.set_mode((width, height))
         pygame.display.set_caption("Fly_in")
         # try:
-        img = pygame.image.load('Background.png')
-        img_2 = pygame.image.load('Background_2.png')
+        #img = pygame.image.load('Background.png')
+        #img_2 = pygame.image.load('Background_2.png')
+        img = pygame.transform.smoothscale(pygame.image.load('Background.png').convert(), (width, height))
+        img_2 = pygame.transform.smoothscale(pygame.image.load('Background_2.png').convert(), (width, height))
+
         img_hub = pygame.image.load('hub.png').convert_alpha()
-        img_hub = pygame.transform.scale(
-            img_hub, (max(20, int(138 * scale)), max(20, int(137 * scale))))
+        img_hub = pygame.transform.scale_by(
+            img_hub, (max(20, int(88 * scale)) / max(img_hub.get_size())))
         img_drone = pygame.image.load('drone.png').convert_alpha()
         img_drone = pygame.transform.scale(img_drone, (drone_size, drone_size))
-        font = pygame.font.Font(None, max(20, int(48 * scale)))
+        font = pygame.font.Font(None, max(20, int(88 * scale)))
         min_x, min_y, echelle_x, echelle_y = Visual.convertion(
             self._hubs, width, height, marging)
         clock = pygame.time.Clock()
@@ -113,7 +116,7 @@ class Visual:
         label_hub = {}
         for color in COLORS:
             pic = pygame.image.load(COLORS[color])
-            # pygame.transform.scale(pic, (max(20, int(138 * scale)), max(20, int(137 * scale))))
+            pic = pygame.transform.scale(pic, (max(20, int(88 * scale)), max(img_hub.get_size())))
             image_hub[color] = pic
         while not exit:
             clock.tick(60)
@@ -144,12 +147,10 @@ class Visual:
                     end = position[connection[1]]
                     pygame.draw.line(frame, "white", start, end, 4)
                 for name, hub in self._hubs.items():
-                    label_hub[name] = pygame.font.render(name, True, "white")
+                    label_hub[name] = font.render(name, True, "white")
                     pic_hub = image_hub.get(hub._color, img_hub)
                     (px, py) = position[name]
-                    rectangle = pygame.Rect(0, 0, max(20, int(138 * scale)), max(20, int(137 * scale)))
-                    rectangle.center = (px, py)
-                    frame.blit(pic_hub, rectangle)
+                    frame.blit(pic_hub, pic_hub.get_rect(center=(px, py)))
                 now = pygame.time.get_ticks()
                 nb_turn = len(self._historique)
                 before = states[i]
