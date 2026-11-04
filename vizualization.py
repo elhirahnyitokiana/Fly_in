@@ -88,8 +88,6 @@ class Visual:
         frame = pygame.display.set_mode((width, height))
         pygame.display.set_caption("Fly_in")
         # try:
-        #img = pygame.image.load('Background.png')
-        #img_2 = pygame.image.load('Background_2.png')
         img = pygame.transform.smoothscale(pygame.image.load('Background.png').convert(), (width, height))
         img_2 = pygame.transform.smoothscale(pygame.image.load('Background_2.png').convert(), (width, height))
 
@@ -108,12 +106,13 @@ class Visual:
         rect = img.get_rect()
         turn: int = 0
         position: dict[str, tuple[int, int]] = {}
+        label_hub = {}
         for name, hub in self._hubs.items():
             position[name] = Visual.to_pixel(hub, min_x, min_y, echelle_x, echelle_y, marging)
+            label_hub[name] = font.render(name, True, (255, 255, 255))
         states = Visual.drone(self._historique, position, position[next(
             n for n, h in self._hubs.items() if isinstance(h, StartHub))])
         image_hub = {}
-        label_hub = {}
         for color in COLORS:
             pic = pygame.image.load(COLORS[color])
             pic = pygame.transform.scale(pic, (max(20, int(88 * scale)), max(img_hub.get_size())))
@@ -147,10 +146,13 @@ class Visual:
                     end = position[connection[1]]
                     pygame.draw.line(frame, "white", start, end, 4)
                 for name, hub in self._hubs.items():
-                    label_hub[name] = font.render(name, True, "white")
                     pic_hub = image_hub.get(hub._color, img_hub)
                     (px, py) = position[name]
+                    rectangle = pic_hub.get_rect()
                     frame.blit(pic_hub, pic_hub.get_rect(center=(px, py)))
+                    rect_txt = label_hub[name].get_rect()
+                    rect_txt.midbottom = (rectangle.centerx, rectangle.top - marging)
+                    frame.blit(label_hub[name], rect_txt)            
                 now = pygame.time.get_ticks()
                 nb_turn = len(self._historique)
                 before = states[i]
