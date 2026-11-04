@@ -1,16 +1,14 @@
 import pygame
 from simulation import Metrics
-from element import Connection
+from element import Connection, StartHub
 import sys
 from datetime import datetime
 
 COLORS = {
-            "blue": (5, 210, 248, 0.8),
-            "yellow": (248, 215, 5, 0.8),
-            "red": (252, 57, 88, 0.8),
-            "orange": (230, 127, 12, 0.8),
-            "purple": (157, 34, 249, 0.8),
-            "white": (255, 255, 255, 0.8),
+            "blue": 'planet_blue.png',
+            "yellow": 'planet_yellow.png',
+            "red": 'planet_red.png',
+            "green": 'planet_green.png',
         }
 
 class Visual:
@@ -52,31 +50,71 @@ class Visual:
             x, y = coordonate._coordonate
         else:
             x, y = coordonate
-        px = marging + (coordonate[0] - min_x) * echelle_x
-        py = marging + (coordonate[1] - min_y) * echelle_y
+        px = marging + (x - min_x) * echelle_x
+        py = marging + (y - min_y) * echelle_y
         return (int(px), int(py))
+
+    @staticmethod
+    def drone(historique: list[Metrics], position: dict[str, tuple[int, int]], start: str) -> list[int]:
+        turns = [getattr(metric, "_moves", metric) for metric in historique]
+        current = {move.split("-", 1)[0]: start for turn in turns for move in turn}
+        states: list[dict[str, tuple[int, int]]] = [current]
+        for turn in turns:
+            current = dict(current)
+            for move in turn:
+                drone, reste = move.split("-", 1)
+                if reste in position:
+                    current[drone] = position[reste]
+                else:
+                    a, b = reste.split("-", 1)
+                    current[drone] = (
+                        (position[a][0] + position[b][0]) // 2,
+                        (position[a][1] + position[b][1]) // 2)
+            states.append(current)
+        return states        
 
     def run(self) -> None:
         pygame.init()
-        frame = pygame.display.set_mode((1500, 800))
+        screen_w, screen_h = pygame.display.get_desktop_sizes()[0]
+        width = min(1500, int(screen_w * 0.9))
+        height = int(width * 800 / 1500)
+        if height > screen_h * 0.85:
+            height = int(screen_h * 0.85)
+            width = int(height * 1500 / 800)
+        scale = width / 1500
+        marging = max(20, int(100 * scale))
+        drone_size = max(12, int(63 * scale))
+        frame = pygame.display.set_mode((width, height))
         pygame.display.set_caption("Fly_in")
         # try:
         img = pygame.image.load('Background.png')
         img_2 = pygame.image.load('Background_2.png')
         img_hub = pygame.image.load('hub.png').convert_alpha()
-        img_hub = pygame.transform.scale(img_hub, (138, 137))
+        img_hub = pygame.transform.scale(
+            img_hub, (max(20, int(138 * scale)), max(20, int(137 * scale))))
         img_drone = pygame.image.load('drone.png').convert_alpha()
-        img_drone = pygame.transform.scale(img_drone, (63, 63))
+        img_drone = pygame.transform.scale(img_drone, (drone_size, drone_size))
+        font = pygame.font.Font(None, max(20, int(48 * scale)))
         min_x, min_y, echelle_x, echelle_y = Visual.convertion(
-            self._hubs, 1500, 800, 100)
+            self._hubs, width, height, marging)
+        clock = pygame.time.Clock()
         bg = (127, 127, 127)
         exit = False
         page = "home"
         rect = img.get_rect()
+        turn: int = 0
         position: dict[str, tuple[int, int]] = {}
         for name, hub in self._hubs.items():
-            position[name] = Visual.to_pixel(hub, min_x, min_y, echelle_x, echelle_y, 100)
+            position[name] = Visual.to_pixel(hub, min_x, min_y, echelle_x, echelle_y, marging)
+        states = Visual.drone(self._historique, position, position[next(
+            n for n, h in self._hubs.items() if isinstance(h, StartHub))])
+        image_hub = {}
+        # for color in COLORS:
+        #     pic = pygame.image.load(COLORS[color]).convert_alpha()
+        #     pic = pygame.transform.scale(pic, (max(20, int(138 * scale)), max(20, int(137 * scale))))
+        #     image_hub[color] = pic
         while not exit:
+            clock.tick(60)
             for event in pygame.event.get():
                 frame.fill(bg)
                 if event.type == pygame.QUIT:
@@ -85,53 +123,43 @@ class Visual:
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_RETURN:
                             page = "simulation"
-                            last_change = pygame.time.get_ticks()
-                            turn: int = 0
+                            last_frame = pygame.time.get_ticks()
+                            pos: float = 0.0
                         if event.key == pygame.K_q:
                             exit = True
             if page == "home":
                 frame.blit(img, rect)
             elif page == "simulation":
                 frame.blit(img_2, rect)
+                now = pygame.time.get_ticks()
+                step = (now - last_frame) / 1000
+                last_frame = now
+                pos = min(pos + step, len(states) - 1)
+                i: int = int(pos)
+                progress = pos - i
                 for connection in self._connection:
                     start = position[connection[0]]
                     end = position[connection[1]]
-                    pygame.draw.line(frame, COLORS['white'], start, end, 4)
+                    pygame.draw.line(frame, "white", start, end, 4)
                 for name, hub in self._hubs.items():
+                    # pic_hub = image_hub.get(hub._color, img_hub)
                     (px, py) = position[name]
-                    rectangle = pygame.Rect(0, 0, 138, 137)
+                    rectangle = pygame.Rect(0, 0, max(20, int(138 * scale)), max(20, int(137 * scale)))
                     rectangle.center = (px, py)
                     frame.blit(img_hub, rectangle)
                 now = pygame.time.get_ticks()
                 nb_turn = len(self._historique)
-                if (now - last_change) >= 1000 and turn < nb_turn - 1:
-                    turn += 1
-                    last_change = now
+                before = states[i]
+                after = states[min(i + 1, len(states) - 1)]
+                for drone, (px, py) in after.items():
+                    bx, by = before[drone]
+                    x = bx + (px - bx) * progress
+                    y = by + (py - by) * progress
+                    recta = pygame.Rect(0, 0, drone_size, drone_size)
+                    recta.center = (int(x), int(y))
+                    frame.blit(img_drone, recta)
             pygame.display.update()
         # except Exception as e:
         #     print(f"Error: {e}")
         #     sys.exit()
-
-
-
-if __name__ == "__main__":
-    hubs = {
-        "hub": (0, 0),
-        "mid": (4, 3),
-        "tunnel": (7, 1),
-        "goal": (10, 4)
-    }
-    connection = {
-        ("hub", "mid"): None,
-        ("mid", "tunnel"): None,
-        ("goal", "tunnel"): None
-    }
-    historique = [
-        ["D1-mid"],
-        ["D1-tunnel", "D2-mid"],
-        ["D1-goal", "D2-tunnel"],
-        ["D2-goal"],
-    ]
-    visual = Visual(hubs, connection, historique)
-    visual.run()
 

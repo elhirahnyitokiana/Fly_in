@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/30 00:40:10 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/04 08:32:22 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -27,6 +27,8 @@ def parse_arg(arg_to_read: list[str]) -> argparse.Namespace:
 
 
 if __name__ == "__main__":
+    import faulthandler
+    faulthandler.dump_traceback_later(10, exit=True)
     args = parse_arg(sys.argv[2:])
     file_name = sys.argv[1]
     try:
