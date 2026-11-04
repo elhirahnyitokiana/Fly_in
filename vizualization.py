@@ -5,10 +5,11 @@ import sys
 from datetime import datetime
 
 COLORS = {
-            "blue": 'planet_blue.png',
-            "yellow": 'planet_yellow.png',
-            "red": 'planet_red.png',
-            "green": 'planet_green.png',
+            'blue': 'planet_blue.png',
+            'orange': 'planet_orange.png',
+            'yellow': 'planet_yellow.png',
+            'red': 'planet_red.png',
+            'green': 'planet_green.png',
         }
 
 class Visual:
@@ -109,10 +110,10 @@ class Visual:
         states = Visual.drone(self._historique, position, position[next(
             n for n, h in self._hubs.items() if isinstance(h, StartHub))])
         image_hub = {}
-        # for color in COLORS:
-        #     pic = pygame.image.load(COLORS[color]).convert_alpha()
-        #     pic = pygame.transform.scale(pic, (max(20, int(138 * scale)), max(20, int(137 * scale))))
-        #     image_hub[color] = pic
+        for color in COLORS:
+            pic = pygame.image.load(COLORS[color])
+            # pygame.transform.scale(pic, (max(20, int(138 * scale)), max(20, int(137 * scale))))
+            image_hub[color] = pic
         while not exit:
             clock.tick(60)
             for event in pygame.event.get():
@@ -142,11 +143,11 @@ class Visual:
                     end = position[connection[1]]
                     pygame.draw.line(frame, "white", start, end, 4)
                 for name, hub in self._hubs.items():
-                    # pic_hub = image_hub.get(hub._color, img_hub)
+                    pic_hub = image_hub.get(hub._color, img_hub)
                     (px, py) = position[name]
                     rectangle = pygame.Rect(0, 0, max(20, int(138 * scale)), max(20, int(137 * scale)))
                     rectangle.center = (px, py)
-                    frame.blit(img_hub, rectangle)
+                    frame.blit(pic_hub, rectangle)
                 now = pygame.time.get_ticks()
                 nb_turn = len(self._historique)
                 before = states[i]
