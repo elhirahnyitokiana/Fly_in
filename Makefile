@@ -6,7 +6,7 @@
 #    By: eralaima <eralaima@student.42antananari    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/22 09:45:48 by eralaima          #+#    #+#              #
-#    Updated: 2026/11/04 08:19:24 by eralaima         ###   ########.fr        #
+#    Updated: 2026/11/05 08:17:53 by eralaima         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,6 +14,8 @@
 
 MAIN = main
 MAP = maps/easy/01_linear_path.txt
+# MAP = maps/medium/03_priority_puzzle.txt
+# MAP = maps/hard/03_ultimate_challenge.txt
 
 install:
 	uv sync

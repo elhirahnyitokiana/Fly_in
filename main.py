@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/04 08:32:22 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 08:19:55 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,6 +18,7 @@ from simulation import Simulation, Metrics
 from vizualization import Visual
 import sys
 from argparse import ArgumentParser, Namespace
+
 
 def parse_arg(arg_to_read: list[str]) -> Namespace:
     arg_parse = ArgumentParser(description="Fly-in simulation loading...")
@@ -55,7 +56,9 @@ if __name__ == "__main__":
                 elif not args.visual:
                     print(" ".join(moves))
             if args.visual:
-                Visual(config._hubs, simulation._simul_connection, historique).run()
+                visual = Visual(
+                    config._hubs, simulation._simul_connection, historique)
+                visual.run()
             print(simulation._count_turn)
     except ConfigError as e:
         print(f"Error: {e}")

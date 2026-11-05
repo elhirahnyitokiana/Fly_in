@@ -7,12 +7,12 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/28 08:29:34 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 08:06:46 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from element import Hub, Drone, Zone, Connection, sort_connection, StartHub, EndHub
-from typing import Any
+from element import (
+    Hub, Drone, Zone, Connection, sort_connection, StartHub, EndHub)
 
 
 class Metrics:
@@ -31,7 +31,10 @@ class Metrics:
         hubs: dict[str, Hub],
         connection: dict[tuple[str, str], Connection],
         nb_drones: int
-    ) -> tuple[dict[str, tuple[int, int]], dict[tuple[str, str], tuple[int, int]]]:
+    ) -> tuple[
+        dict[str, tuple[int, int]],
+        dict[tuple[str, str], tuple[int, int]]
+    ]:
         snapshot_hub: dict[str, tuple[int, int]] = {}
         for name, hub in hubs.items():
             occup = hub._occupancy
