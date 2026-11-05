@@ -7,14 +7,14 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 10:51:57 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 10:19:55 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 16:01:03 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Spreads the drones over several paths to minimize the number of turns."""
 
-from .path_finder import PathFinder
-from .element import Connection, Hub, Zone, sort_connection
+from path_finder import PathFinder
+from element import Connection, Hub, Zone, sort_connection
 from typing import Optional
 
 

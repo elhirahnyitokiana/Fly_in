@@ -7,13 +7,13 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 10:44:54 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 16:17:45 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Moves the drones turn by turn from the start hub to the end hub."""
 
-from .element import (
+from element import (
     Hub, Drone, Zone, Connection, sort_connection, StartHub, EndHub)
 
 
@@ -22,7 +22,7 @@ class Metrics:
     def __init__(
         self,
         moves: list[str],
-        hubs: dict[str, tuple[int, int]],
+        hubs: dict[str, tuple[int, int | None]],
         link: dict[tuple[str, str], tuple[int, int]]
     ) -> None:
         """
@@ -39,11 +39,12 @@ class Metrics:
         connection: dict[tuple[str, str], Connection],
         nb_drones: int
     ) -> tuple[
-        dict[str, tuple[int, int]],
+        dict[str, tuple[int, int | None]],
         dict[tuple[str, str], tuple[int, int]]
     ]:
         """Create and store a snapshot for link and for hub."""
-        snapshot_hub: dict[str, tuple[int, int]] = {}
+        snapshot_hub: dict[str, tuple[int, int | None]] = {}
+        capacity: int | None = None
         for name, hub in hubs.items():
             occup = hub._occupancy
             if isinstance(hub, StartHub) or isinstance(hub, EndHub):
@@ -52,8 +53,8 @@ class Metrics:
                 capacity = hub._max_drone
             snapshot_hub[name] = (occup, capacity)
         snapshot_link: dict[tuple[str, str], tuple[int, int]] = {}
-        for name, link in connection.items():
-            snapshot_link[name] = (link._link_occupancy, link._max_capacity)
+        for l_name, link in connection.items():
+            snapshot_link[l_name] = (link._link_occupancy, link._max_capacity)
         return snapshot_hub, snapshot_link
 
     def show(self) -> None:

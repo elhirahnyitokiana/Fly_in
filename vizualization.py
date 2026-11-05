@@ -7,24 +7,25 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 08:31:00 by  eralaima           #+#    #+#            #
-#   Updated: 2026/11/05 10:59:36 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 16:00:58 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Pygame visualization, opened with --visual flag."""
 
 import pygame
-from .simulation import Metrics
-from .element import Connection, StartHub
+from element import Connection, StartHub, Hub
 import sys
 from math import floor, ceil
+from simulation import Metrics
+from typing import Any
 
 COLORS = {
             'blue': 'planet_blue.png',
             'orange': 'planet_orange.png',
             'yellow': 'planet_yellow.png',
             'red': 'planet_red.png',
-            'green': 'planet_green.png',
+            'green': 'planet_green.png'
         }
 
 
@@ -35,9 +36,9 @@ class Visual:
     """
     def __init__(
         self,
-        hubs: dict[str, tuple[int, int]],
+        hubs: dict[str, Hub],
         connection: dict[tuple[str, str], Connection],
-        history: list[Metrics]
+        history: list[str | Metrics]
     ) -> None:
         """
         Create the Visual as an object,
@@ -49,7 +50,12 @@ class Visual:
         self._history = history
 
     @staticmethod
-    def convertion(hubs, width, height, marging):
+    def convertion(
+        hubs: dict[str, Hub],
+        width: float,
+        height: float,
+        marging: float
+    ) -> tuple[int, int, int, int]:
         """
         Compute the scale and offset from the map bounds
         (min and max of the coordinates) and the window size,
@@ -59,6 +65,8 @@ class Visual:
         ly = [hub._coordonate[1] for hub in hubs.values()]
         min_x, max_x = min(lx), max(lx)
         min_y, max_y = min(ly), max(ly)
+        echelle_x: float = 0.0
+        echelle_y: float = 0.0
         if min_x == max_x:
             echelle_x = 1
         else:
@@ -71,11 +79,11 @@ class Visual:
 
     @staticmethod
     def to_pixel(
-        coordonate,
-        min_x, min_y,
-        echelle_x,
-        echelle_y,
-        marging
+        coordonate: Any,
+        min_x: int, min_y: int,
+        echelle_x: int,
+        echelle_y: int,
+        marging: float
     ) -> tuple[int, int]:
         """Apply the scale and offset to one map coordinate
         and return its pixel position on the window."""
@@ -89,16 +97,17 @@ class Visual:
 
     @staticmethod
     def drone(
-        history: list[Metrics],
+        history: list[str | Metrics],
         position: dict[str, tuple[int, int]],
-        start: str
-    ) -> list[int]:
+        start: tuple[int, int]
+    ) -> list[dict[str, tuple[int, int]]]:
         """
         Return the state of every drone at each turn,
         precomputed from the history.
         """
-        turns = [getattr(metric, "_moves", metric) for metric in history]
-        current = {
+        turns: list[Any | list[str] | str] = [metric._moves if hasattr(
+            metric, "_moves") else metric for metric in history]
+        current: dict[str, tuple[int, int]] = {
             move.split("-", 1)[0]: start for turn in turns for move in turn}
         states: list[dict[str, tuple[int, int]]] = [current]
         for turn in turns:
@@ -145,7 +154,6 @@ class Visual:
             img_2 = pygame.transform.smoothscale(
                 pygame.image.load(
                     'Background_2.png').convert(), (width, height))
-
             img_hub = pygame.image.load('hub.png').convert_alpha()
             img_hub = pygame.transform.scale_by(
                 img_hub, (max(20, int(88 * scale)) / max(img_hub.get_size())))
@@ -168,10 +176,10 @@ class Visual:
                 None, max(20, int(10 * scale)))
             font_counter = pygame.font.Font(
                 "RubikMaze-Regular.ttf", max(10, int(40 * scale)))
-            label_hub = {}
-            label_drone = {}
-            label_turn = []
-            image_hub = {}
+            label_hub: dict[str, pygame.Surface] = {}
+            label_drone: dict[str, pygame.Surface] = {}
+            label_turn: list[pygame.Surface] = []
+            image_hub: dict[str, pygame.Surface] = {}
             for name, hub in self._hubs.items():
                 position[name] = Visual.to_pixel(
                     hub, min_x, min_y, echelle_x, echelle_y, marging)
@@ -183,10 +191,9 @@ class Visual:
             for drone in states[0]:
                 label_drone[drone] = font_drone.render(
                     drone, True, (255, 222, 89))
-            for k in range(len(states)):
-                label_turn.append(f"{k}/{total_turn}")
-                label_turn[k] = font_counter.render(
-                    f"{k}/{total_turn}", True, (255, 255, 255))
+            label_turn = [font_counter.render(
+                f"{k} / {total_turn}", True, (
+                    255, 255, 255)) for k in range(len(states))]
             for color in COLORS:
                 pic = pygame.image.load(COLORS[color])
                 pic = pygame.transform.scale(
@@ -251,7 +258,10 @@ class Visual:
                         end = position[connection[1]]
                         pygame.draw.line(frame, (96, 96, 140), start, end, 4)
                     for name, hub in self._hubs.items():
-                        pic_hub = image_hub.get(hub._color, img_hub)
+                        if hub._color is not None:
+                            pic_hub = image_hub.get(hub._color, img_hub)
+                        else:
+                            pic_hub = img_hub
                         (px, py) = position[name]
                         rectangle = pic_hub.get_rect(center=(px, py))
                         frame.blit(pic_hub, rectangle)
@@ -276,7 +286,7 @@ class Visual:
                     counter = label_turn[i]
                     rect_turn = counter.get_rect()
                     rect_turn.bottomleft = (
-                        int(2 * scale), height - int(2 * scale))
+                        int(50 * scale), height - int(10 * scale))
                     frame.blit(label_turn[i], rect_turn)
                 pygame.display.update()
         except Exception as e:

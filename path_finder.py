@@ -7,13 +7,13 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:28 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 10:02:56 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 16:01:05 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Contains the PathFinder class"""
 
-from .element import Hub, Zone
+from element import Hub, Zone
 from typing import Optional
 from collections.abc import Callable
 import heapq

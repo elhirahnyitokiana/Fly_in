@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 10:49:58 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 16:17:41 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -17,11 +17,11 @@ runs the drone simulation, then prints the turns,
 the metrics or opens the pygame window.
 """
 
-from .parser import parse_file
-from .exception import ConfigError
-from .planner import Planner
-from .simulation import Simulation, Metrics
-from .vizualization import Visual
+from parser import parse_file
+from exception import ConfigError
+from planner import Planner
+from simulation import Simulation, Metrics
+from vizualization import Visual
 import sys
 from argparse import ArgumentParser, Namespace
 
@@ -58,7 +58,7 @@ if __name__ == "__main__":
                 config._hubs, config._connection,
                 config._start_hub, config._end_hub)
         path_by_plan = planner.plan(nb_drones)
-        history: list[Metrics] = []
+        history: list[str | Metrics] = []
         if path_by_plan is None:
             print("Can't find a path")
         else:
