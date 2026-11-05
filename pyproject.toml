@@ -6,4 +6,6 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.14.1",
+    "pygame>=2.6.1",
+    "termcolor>=3.3.0",
 ]
