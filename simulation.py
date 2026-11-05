@@ -7,21 +7,28 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 08:06:46 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 10:44:54 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from element import (
+"""Moves the drones turn by turn from the start hub to the end hub."""
+
+from .element import (
     Hub, Drone, Zone, Connection, sort_connection, StartHub, EndHub)
 
 
 class Metrics:
+    """Define the Metrics class: keeps a snapshot of each simulation turn."""
     def __init__(
         self,
         moves: list[str],
         hubs: dict[str, tuple[int, int]],
         link: dict[tuple[str, str], tuple[int, int]]
     ) -> None:
+        """
+        Create Metrics as an object, it will be used by the flag --metrics.
+        It needs list of all moves, all hubs, and all link.
+        """
         self._moves = moves
         self._metric_hubs = hubs
         self._metric_link = link
@@ -35,6 +42,7 @@ class Metrics:
         dict[str, tuple[int, int]],
         dict[tuple[str, str], tuple[int, int]]
     ]:
+        """Create and store a snapshot for link and for hub."""
         snapshot_hub: dict[str, tuple[int, int]] = {}
         for name, hub in hubs.items():
             occup = hub._occupancy
@@ -49,6 +57,16 @@ class Metrics:
         return snapshot_hub, snapshot_link
 
     def show(self) -> None:
+        """
+        The Metrics class records, for one turn, the movement line
+        (e.g. "D1-hub D2-roof1") and the occupancy of the zones and connections
+        as "name: [x/y]" (drones now / maximum capacity).
+        The start and end hubs are shown as nb_drones/nb_drones.
+        The snapshots are kept in memory,
+        then used by show() for the --metrics display
+        (only the active zones are printed)
+        and by the pygame window for --visual.
+        """
         print(f"TOUR: \t{" ".join(self._moves)}")
         for name, (occup, capacity) in self._metric_hubs.items():
             if occup > 0:
@@ -60,11 +78,22 @@ class Metrics:
 
 
 class Simulation:
+    """
+    Define the Simulation,
+    moves the drones turn by turn along their paths,
+    respecting the capacities of zones and links,
+    until all have arrived.
+    """
     def __init__(
         self,
         path: list[list[Hub]],
         connection: dict[tuple[str, str], Connection]
     ) -> None:
+        """
+        Create the Simulation as an object,
+        It needs the list of all drones, all the paths, all connections,
+        and counts the total number of turns.
+        """
         self._drones: list[Drone] = []
         self._path = path
         self._count_turn: int = 0
@@ -72,18 +101,38 @@ class Simulation:
         self.create_drone(path)
 
     def create_drone(self, paths: list[list[Hub]]) -> None:
+        """Create each drone with its ID, and its own path."""
         for i, path in enumerate(paths, 1):
             drone = Drone(i, path)
             self._drones.append(drone)
             path[0].enter()
 
     def sort_step(self, drone: Drone) -> tuple[int, ...]:
+        """
+        Sort key of a drone: flying drones first
+        (closest to the end), then waiting drones (longest path first).
+        """
         reste = len(drone._path) - drone._step
         if drone._step > 0:
             return (0, reste, drone._id)
         return (1, -reste, drone._id)
 
     def move_by_turn(self) -> list[str]:
+        """
+        Each drone follows the path given by the planner.
+        At each turn, the drones are processed from the furthest to the
+        closest to the end, so a zone freed by a drone can be used by the one
+        behind it in the same turn.
+        A drone moves only if the next zone has a free slot (max_drones) and
+        the link has a free slot (max_link_capacity); the start and end hubs
+        have no limit.
+        A move to a restricted zone takes 2 turns: the drone stays on the link
+        during the flight, which keeps the link occupied.
+        The occupancy of the zones and links is updated on each move (enter and
+        leave), and the occupancy of the links is reset at the start of each
+        turn.
+        Each turn produces one movement line (e.g. "D1-hub D2-roof1").
+        """
         move: list[str] = []
         has_moved: set[int] = set()
         for connex in self._simul_connection.values():

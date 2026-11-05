@@ -7,20 +7,25 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 11:15:07 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/22 11:34:28 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 09:31:01 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-"""Create an specific error"""
+
+"""
+ConfigError is raised when the map file is invalid
+(bad line, unknown zone, duplicate, missing start/end hub).
+"""
 
 
 class ConfigError(Exception):
+    """Create an specific error"""
+
     def __init__(self, message: str = "Unknown error") -> None:
+        """Store the error message shown when the map file is invalid."""
         super().__init__(message)
 
 
-"""Formate the error with number of line and the cause of error"""
-
-
 def show_error(n_line: int, cause: str) -> None:
+    """Formate the error with number of line and the cause of error"""
     raise ConfigError(f"line {n_line}: {cause}")

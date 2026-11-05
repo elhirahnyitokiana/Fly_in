@@ -7,18 +7,28 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:28 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/30 00:40:36 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 10:02:56 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from element import Hub, Zone
+"""Contains the PathFinder class"""
+
+from .element import Hub, Zone
 from typing import Optional
 from collections.abc import Callable
 import heapq
 
 
 class PathFinder:
+    """
+    Define PathFinder, it finds the best path for a drone from
+    the start hub to the end hub with Dijkstra.
+    """
     def __init__(self, hubs: dict[str, Hub]) -> None:
+        """
+        Create PathFinder as an object;
+        it needs all information about the hub in the map.
+        """
         self._hubs = hubs
 
     def shortest_path(
@@ -28,6 +38,16 @@ class PathFinder:
         penalty: Optional[Callable[[Hub, Hub], int]] = None,
         banned: Optional[set[str]] = None
     ) -> Optional[list[Hub]]:
+        """
+        Compared a path by cost of path from cost of zone.
+        Start from the start hub with a cost of (0, 0).
+        Always expand the hub with the lowest known cost (priority queue).
+        For each neighbor, compute the cost of reaching it through the current
+        hub and keep it only if it is better than the one already known,
+        remembering which hub we came from.
+        Stop when the end hub is reached, then walk back through
+        the "came from" links to rebuild the path.
+        """
         best: dict[str, tuple[int, int]] = {}
         prev: dict[str, str] = {}
         queue: list[tuple[tuple[int, int], str]] = []

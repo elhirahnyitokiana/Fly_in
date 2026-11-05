@@ -7,13 +7,15 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 08:31:00 by  eralaima           #+#    #+#            #
-#   Updated: 2026/11/05 08:10:32 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 10:59:36 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
+"""Pygame visualization, opened with --visual flag."""
+
 import pygame
-from simulation import Metrics
-from element import Connection, StartHub
+from .simulation import Metrics
+from .element import Connection, StartHub
 import sys
 from math import floor, ceil
 
@@ -27,18 +29,32 @@ COLORS = {
 
 
 class Visual:
+    """
+    Define the Visual;
+    plays the recorded turns as an animation of the drones moving on the map.
+    """
     def __init__(
         self,
         hubs: dict[str, tuple[int, int]],
         connection: dict[tuple[str, str], Connection],
-        historique: list[Metrics]
+        history: list[Metrics]
     ) -> None:
+        """
+        Create the Visual as an object,
+        it needs all information about hubs,
+        connections, and history (all moves described by Metrics).
+        """
         self._hubs = hubs
         self._connection = connection
-        self._historique = historique
+        self._history = history
 
     @staticmethod
     def convertion(hubs, width, height, marging):
+        """
+        Compute the scale and offset from the map bounds
+        (min and max of the coordinates) and the window size,
+        so the whole map fits on screen.
+        """
         lx = [hub._coordonate[0] for hub in hubs.values()]
         ly = [hub._coordonate[1] for hub in hubs.values()]
         min_x, max_x = min(lx), max(lx)
@@ -61,6 +77,8 @@ class Visual:
         echelle_y,
         marging
     ) -> tuple[int, int]:
+        """Apply the scale and offset to one map coordinate
+        and return its pixel position on the window."""
         if hasattr(coordonate, '_coordonate'):
             x, y = coordonate._coordonate
         else:
@@ -71,11 +89,15 @@ class Visual:
 
     @staticmethod
     def drone(
-        historique: list[Metrics],
+        history: list[Metrics],
         position: dict[str, tuple[int, int]],
         start: str
     ) -> list[int]:
-        turns = [getattr(metric, "_moves", metric) for metric in historique]
+        """
+        Return the state of every drone at each turn,
+        precomputed from the history.
+        """
+        turns = [getattr(metric, "_moves", metric) for metric in history]
         current = {
             move.split("-", 1)[0]: start for turn in turns for move in turn}
         states: list[dict[str, tuple[int, int]]] = [current]
@@ -94,6 +116,17 @@ class Visual:
         return states
 
     def run(self) -> None:
+        """
+        The turn history recorded by the simulation (moves and metrics) is
+        read to precompute the state of each drone at every turn.
+        The position of each drone is interpolated over time, so it glides from
+        one zone to the next instead of jumping.
+        The static scene (night sky background, zones and connections) is drawn
+        once and reused at every frame,
+        with the drones and metrics drawn on top.
+        The turns advance on their own (auto play) after pressing Enter.
+        The arrow keys change the page or turn, and R restarts the animation.
+        """
         pygame.init()
         screen_w, screen_h = pygame.display.get_desktop_sizes()[0]
         width = min(1500, int(screen_w * 0.9))
@@ -144,7 +177,7 @@ class Visual:
                     hub, min_x, min_y, echelle_x, echelle_y, marging)
                 label_hub[name] = font.render(
                     name.capitalize(), True, (204, 204, 232))
-            states = Visual.drone(self._historique, position, position[next(
+            states = Visual.drone(self._history, position, position[next(
                 n for n, h in self._hubs.items() if isinstance(h, StartHub))])
             total_turn = len(states) - 1
             for drone in states[0]:

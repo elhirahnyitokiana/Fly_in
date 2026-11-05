@@ -7,16 +7,19 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 10:51:57 by eralaima            #+#    #+#            #
-#   Updated: 2026/10/30 00:41:51 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 10:19:55 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-from path_finder import PathFinder
-from element import Connection, Hub, Zone, sort_connection
+"""Spreads the drones over several paths to minimize the number of turns."""
+
+from .path_finder import PathFinder
+from .element import Connection, Hub, Zone, sort_connection
 from typing import Optional
 
 
 class Planner:
+    """Define Planner, it gives each drone its own path."""
     def __init__(
         self,
         hubs: dict[str, Hub],
@@ -24,6 +27,11 @@ class Planner:
         start: Hub,
         end: Hub
     ) -> None:
+        """
+        Create Planner as an object;
+        it needs all information about connections, hubs,
+        the PathFinder to know which path is already reserved.
+        """
         self._plan_hubs = hubs
         self._plan_connection = connection
         self._plan_start = start
@@ -33,6 +41,10 @@ class Planner:
         self._finder = PathFinder(hubs)
 
     def _penalty(self, a: Hub, b: Hub) -> int:
+        """
+        Return usage // capacity of a zone or link,
+        used as a cost penalty for busy routes.
+        """
         pair = sort_connection(a._name, b._name)
         link = self._plan_connection[pair]
         link_usage = self._link_reserved.get(pair, 0)
@@ -46,6 +58,10 @@ class Planner:
         return max(link_penalty, hub_penalty)
 
     def save_path(self, path: list[Hub]) -> None:
+        """
+        Store a link in link_reserved if it's already used,
+        both for the path.
+        """
         for a, b in zip(path, path[1:]):
             pair = sort_connection(a._name, b._name)
             self._link_reserved[pair] = self._link_reserved.get(pair, 0) + 1
@@ -54,6 +70,10 @@ class Planner:
                 hub._name, 0) + 1
 
     def path_cost(self, path: list[Hub]) -> int:
+        """
+        Return the total turns of a path
+        (sum of the zone costs, start excluded).
+        """
         result = 0
         for hub in path[1:]:
             if hub._cost_zone is not None:
@@ -61,6 +81,10 @@ class Planner:
         return result
 
     def lane(self, base: list[Hub]) -> list[list[Hub]]:
+        """
+        Return the base path
+        and the alternative paths with the same cost.
+        """
         lanes = [base]
         cost = self.path_cost(base)
         banned: set[str] = set()
@@ -76,6 +100,12 @@ class Planner:
             lanes.append(other)
 
     def plan(self, nb_drones: int) -> Optional[list[list[Hub]]]:
+        """
+        Find the shortest path using PathFinder;
+        find all lanes based on this path,
+        Spread a path for each drone; save the path already used,
+        return all paths sorted.
+        """
         base = self._finder.shortest_path(self._plan_start, self._plan_end)
         if base is None:
             return None
