@@ -6,7 +6,7 @@
 #    By: eralaima <eralaima@student.42antananari    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/22 09:45:48 by eralaima          #+#    #+#              #
-#    Updated: 2026/11/05 16:17:56 by eralaima         ###   ########.fr        #
+#    Updated: 2026/11/05 21:00:05 by eralaima         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -36,7 +36,7 @@ install:
 	uv sync
 
 run:
-	uv run python3 -m  $(MAIN) $(MAP) --visual
+	uv run python3 -m  $(MAIN) $(MAP) --metrics
 
 debug:
 	uv run python -m pdb -m $(MAIN) $(MAP)
@@ -46,15 +46,13 @@ clean:
 	find . -type d -name .mypy_cache -exec rm -rf {} +
 
 lint:
-	uv run flake8 . --exclude=.venv
+	uv run flake8 .
 	uv run mypy . --warn-return-any \
 		--warn-unused-ignores \
 		--ignore-missing-imports \
 		--disallow-untyped-defs \
-		--check-untyped-defs \
-		--exclude '\.venv'
+		--check-untyped-defs
 
 lint-strict:
-	uv run --no-cache flake8 . --exclude=.venv
-	uv run --no-cache mypy . --strict \
-			--exclude '\.venv'
+	uv run flake8 . --exclude=.venv
+	uv run mypy . --strict

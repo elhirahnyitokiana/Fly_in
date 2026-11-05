@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 16:17:41 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 20:40:12 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -72,6 +72,7 @@ if __name__ == "__main__":
                 metric = Metrics(moves, snapshot_hub, snapshot_link)
                 history.append(metric)
                 if args.metrics:
+                    metric.set_color(config._hubs)
                     metric.show()
                 elif not args.visual:
                     print(" ".join(moves))

@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 11:33:46 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 16:17:45 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 20:51:25 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -15,10 +15,20 @@
 
 from element import (
     Hub, Drone, Zone, Connection, sort_connection, StartHub, EndHub)
+from termcolor import colored
 
 
 class Metrics:
-    """Define the Metrics class: keeps a snapshot of each simulation turn."""
+    """
+    The Metrics class records, for one turn, the movement line
+    (e.g. "D1-hub D2-roof1") and the occupancy of the zones and connections
+    as "name: [x/y]" (drones now / maximum capacity).
+    The start and end hubs are shown as nb_drones/nb_drones.
+    The snapshots are kept in memory,
+    then used by show() for the --metrics display
+    (only the active zones are printed)
+    and by the pygame window for --visual.
+    """
     def __init__(
         self,
         moves: list[str],
@@ -32,6 +42,12 @@ class Metrics:
         self._moves = moves
         self._metric_hubs = hubs
         self._metric_link = link
+        self._color: dict[str, str] = {}
+
+    def set_color(self, hubs: dict[str, Hub]) -> None:
+        """Assign color of hub from the map into the dict of metric."""
+        self._color = {
+            n: h._color for n, h in hubs.items() if h._color is not None}
 
     @staticmethod
     def create_metric(
@@ -58,23 +74,24 @@ class Metrics:
         return snapshot_hub, snapshot_link
 
     def show(self) -> None:
-        """
-        The Metrics class records, for one turn, the movement line
-        (e.g. "D1-hub D2-roof1") and the occupancy of the zones and connections
-        as "name: [x/y]" (drones now / maximum capacity).
-        The start and end hubs are shown as nb_drones/nb_drones.
-        The snapshots are kept in memory,
-        then used by show() for the --metrics display
-        (only the active zones are printed)
-        and by the pygame window for --visual.
-        """
-        print(f"TOUR: \t{" ".join(self._moves)}")
+        """Display all the information in metric dictionnary."""
+        print(colored(f"TOUR: \t{" ".join(self._moves)}", 'magenta'))
         for name, (occup, capacity) in self._metric_hubs.items():
             if occup > 0:
-                print(f"ZONE {name}: [{occup}/{capacity}]")
+                try:
+                    print(colored(
+                            f"ZONE {name}: [{occup}/{capacity}]",
+                            self._color[name]
+                        ))
+                except Exception:
+                    print(colored(
+                        f"ZONE {name}: [{occup}/{capacity}]", 'blue'
+                    ))
         for (a, b), (occup, capacity) in self._metric_link.items():
             if occup > 0:
-                print(f"CONNECTION {a}-{b}: [{occup}/{capacity}]")
+                print(colored(
+                    f"CONNECTION {a}-{b}: [{occup}/{capacity}]", 'cyan'
+                ))
         print()
 
 

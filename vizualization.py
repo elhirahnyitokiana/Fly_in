@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 08:31:00 by  eralaima           #+#    #+#            #
-#   Updated: 2026/11/05 16:00:58 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/05 20:52:18 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -32,7 +32,8 @@ COLORS = {
 class Visual:
     """
     Define the Visual;
-    plays the recorded turns as an animation of the drones moving on the map.
+    displays the recorded turns as an animation
+    of the drones moving on the map.
     """
     def __init__(
         self,
