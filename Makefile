@@ -6,7 +6,7 @@
 #    By: eralaima <eralaima@student.42antananari    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/22 09:45:48 by eralaima          #+#    #+#              #
-#    Updated: 2026/11/05 21:00:05 by eralaima         ###   ########.fr        #
+#    Updated: 2026/11/05 21:42:14 by eralaima         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -36,7 +36,7 @@ install:
 	uv sync
 
 run:
-	uv run python3 -m  $(MAIN) $(MAP) --metrics
+	uv run python3 -m  $(MAIN) $(MAP) --visual
 
 debug:
 	uv run python -m pdb -m $(MAIN) $(MAP)

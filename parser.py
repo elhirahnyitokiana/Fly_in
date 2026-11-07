@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/20 09:25:24 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 16:01:07 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/07 11:13:48 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -85,10 +85,6 @@ class ParseConfig():
                 zone = metadata.get("zone", "normal")
                 color = metadata.get("color", "None")
                 try:
-                    zone_obj = Zone(zone)
-                except ValueError:
-                    show_error(n_line, "unknown type of zone")
-                try:
                     max_drone = int(metadata.get("max_drones", 1))
                     if max_drone <= 0:
                         show_error(n_line, "max drones must be positive")
@@ -99,16 +95,16 @@ class ParseConfig():
                     if self._start_hub:
                         show_error(n_line, "duplicates start_hub")
                     self._start_hub = StartHub(
-                        name, coordonate, zone_obj, max_drone, color)
+                        name, coordonate, zone, max_drone, color)
                     self._hubs[self._start_hub._name] = self._start_hub
                 elif type_hub == "end_hub":
                     if self._end_hub:
                         show_error(n_line, "duplicates end_hub")
                     self._end_hub = EndHub(
-                        name, coordonate, zone_obj, max_drone, color)
+                        name, coordonate, zone, max_drone, color)
                     self._hubs[self._end_hub._name] = self._end_hub
                 else:
-                    hub = Hub(name, coordonate, zone_obj, max_drone, color)
+                    hub = Hub(name, coordonate, zone, max_drone, color)
                     self._hubs[hub._name] = hub
             else:
                 show_error(n_line, "duplicates hub")

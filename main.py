@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/22 09:25:20 by eralaima            #+#    #+#            #
-#   Updated: 2026/11/05 20:40:12 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/07 11:09:18 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -48,9 +48,9 @@ if __name__ == "__main__":
     Run the simulation turn by turn, respecting zone and link capacities,
     and print one movement line per turn (e.g. "D1-hub D2-roof1").
     """
-    args = parse_arg(sys.argv[2:])
-    file_name = sys.argv[1]
     try:
+        args = parse_arg(sys.argv[2:])
+        file_name = sys.argv[1]
         config = parse_file(file_name)
         nb_drones = config._nb_drone
         if config._start_hub is not None and config._end_hub is not None:

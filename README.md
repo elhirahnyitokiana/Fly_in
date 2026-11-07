@@ -189,8 +189,6 @@ During visualization, the following controls are available:
 - **LEFT ARROW**: Step forward.
 - **RIGHT ARROW**: Step backward.
 
-## Technical choices
-
 ## Resources
 
 [Theorie des graphes](https://fr.wikipedia.org/wiki/Th%C3%A9orie_des_graphes) \
