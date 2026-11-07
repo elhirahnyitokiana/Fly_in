@@ -7,7 +7,7 @@
 #   By: eralaima <eralaima@student.42antananarivo.   +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/10/26 08:31:00 by  eralaima           #+#    #+#            #
-#   Updated: 2026/11/05 20:52:18 by eralaima           ###   ########.fr      #
+#   Updated: 2026/11/07 11:09:54 by eralaima           ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -204,6 +204,8 @@ class Visual:
                 clock.tick(60)
                 for event in pygame.event.get():
                     frame.fill(bg)
+                    if event.type == pygame.QUIT:
+                        exit = True
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_q:
                             exit = True

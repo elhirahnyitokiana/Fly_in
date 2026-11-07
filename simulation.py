@@ -75,7 +75,7 @@ class Metrics:
 
     def show(self) -> None:
         """Display all the information in metric dictionnary."""
-        print(colored(f"TOUR: \t{" ".join(self._moves)}", 'magenta'))
+        print(colored(f"TOUR: \t{' '.join(self._moves)}", 'magenta'))
         for name, (occup, capacity) in self._metric_hubs.items():
             if occup > 0:
                 try:
